@@ -64,11 +64,16 @@ An end-to-end analysis of **employee attrition** using the IBM HR Analytics data
 ---
 
 ##  Power BI Dashboard
-| Page | Content |
-|---|---|
-| Page 1 — Attrition Overview | KPI cards, dept attrition, donut chart |
-| Page 2 — Demographics | Job role, gender, marital status, travel |
-| Page 3 — Satisfaction & Income | Job satisfaction, overtime, work-life balance |
+
+### Page 1 — Attrition Overview 
+<img width="1309" height="727" alt="Screenshot 2026-08-02 214156" src="https://github.com/user-attachments/assets/ba1c35de-3f74-4a3b-bcf6-531d78e320ba" />
+
+### Page 2 — Demographics 
+<img width="1306" height="717" alt="Screenshot 2026-08-02 214210" src="https://github.com/user-attachments/assets/eb6bcee3-2a48-4f07-93dd-333946dad1e3" />
+
+### Page 3 — Satisfaction & Income 
+<img width="1310" height="727" alt="image" src="https://github.com/user-attachments/assets/6373d10c-a35e-4017-8ff7-6cfef930e22f" />
+
 
 ---
 

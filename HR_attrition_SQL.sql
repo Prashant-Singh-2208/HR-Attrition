@@ -38,50 +38,131 @@ YearsWithCurrManager int
 )
 drop table hr_at
 
-select * from hr_at
+-- 1. Overall attrition breakdown & percentage
+SELECT attrition,
+       COUNT(*) AS cnt,
+       ROUND(COUNT(*) * 100.0 / NULLIF(SUM(COUNT(*)) OVER (), 0), 2) AS percentage
+FROM hr_at
+WHERE attrition IS NOT NULL
+GROUP BY attrition
+ORDER BY attrition;
 
---1-what is the overall attrition rate ?
-select  attrition,count(*) as count,round(count(*)*100.0/(select count(*) from hr_at),2) as percentage  from hr_at group by attrition
+-- 2. Attrition count by department
+SELECT department,
+       attrition,
+       COUNT(*) AS cnt
+FROM hr_at
+GROUP BY department, attrition
+ORDER BY department, attrition;
 
---2-Attrition count by department ?
-select department, attrition,count(attrition) from hr_at group by department,attrition order by department 
+-- 3. Attrition by gender
+SELECT gender,
+       attrition,
+       COUNT(*) AS cnt
+FROM hr_at
+GROUP BY gender, attrition
+ORDER BY gender, attrition;
 
---3-Attrition by Gender ?
-select gender,attrition,count(*) as count from hr_at group by gender,attrition
+-- 4. Average monthly income by department
+SELECT department,
+       ROUND(AVG(monthlyincome)::numeric, 2) AS avg_income
+FROM hr_at
+GROUP BY department
+ORDER BY avg_income DESC;
 
---4-Average monthly income by department ?
-select department,round(avg(monthlyincome),2) from hr_at group by department
+-- 5. Job roles by attrition count and rate
+SELECT jobrole,
+       COUNT(*) FILTER (WHERE attrition = 'Yes') AS attrition_count,
+       ROUND(
+           COUNT(*) FILTER (WHERE attrition = 'Yes') * 100.0 / NULLIF(COUNT(*), 0),
+           2
+       ) AS attrition_rate_pct
+FROM hr_at
+GROUP BY jobrole
+ORDER BY attrition_count DESC, jobrole;
 
---5-Which job role har highest attrition ?
-select jobrole,attrition,count(*) cn from hr_at group by jobrole,attrition  having attrition = 'Yes' order by cn desc,jobrole
+-- 6. Attrition by business travel frequency
+SELECT businesstravel,
+       attrition,
+       COUNT(*) AS cnt
+FROM hr_at
+GROUP BY businesstravel, attrition
+ORDER BY businesstravel, attrition;
 
---6-Attrition by business travel frequency ?
-select businesstravel,attrition,count(*) from hr_at group by businesstravel,attrition
+-- 7. Average age by attrition
+SELECT attrition,
+       ROUND(AVG(age)::numeric, 2) AS avg_age
+FROM hr_at
+GROUP BY attrition;
 
---7-Average age of employees who left v/s stayed
-select attrition,round(avg(age),2) from hr_at group by attrition
+-- 8. Attrition by marital status
+SELECT maritalstatus,
+       attrition,
+       COUNT(*) AS cnt
+FROM hr_at
+GROUP BY maritalstatus, attrition
+ORDER BY maritalstatus, attrition;
 
---8-Attrition by marital status ?
-select maritalstatus,attrition,count(*) from hr_at group by maritalstatus,attrition order by maritalstatus,attrition
+-- 9. Education fields by attrition count and rate
+SELECT educationfield,
+       COUNT(*) FILTER (WHERE attrition = 'Yes') AS attrition_count,
+       ROUND(
+           COUNT(*) FILTER (WHERE attrition = 'Yes') * 100.0 / NULLIF(COUNT(*), 0),
+           2
+       ) AS attrition_rate_pct
+FROM hr_at
+GROUP BY educationfield
+ORDER BY attrition_count DESC, educationfield;
 
---9-Which education field has most Attrition ?
-select educationfield,attrition,count(*) cn from hr_at group by educationfield,attrition
-having attrition = 'Yes'  order by cn desc 
+-- 10. Average years at company by department
+SELECT department,
+       ROUND(AVG(yearsatcompany)::numeric, 2) AS avg_years
+FROM hr_at
+GROUP BY department
+ORDER BY avg_years DESC;
 
---10-Average year at company by department ?
-select department,round(avg(yearsatcompany),2) from hr_at group by department
+-- 11. Attrition count and rate by job satisfaction level
+SELECT jobsatisfaction,
+       attrition,
+       COUNT(*) AS cnt,
+       ROUND(
+           COUNT(*) * 100.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY jobsatisfaction), 0),
+           2
+       ) AS pct_within_level
+FROM hr_at
+GROUP BY jobsatisfaction, attrition
+ORDER BY jobsatisfaction, attrition;
 
---11-Attrition rate by job satisfaction level ?
-select jobsatisfaction,attrition,count(*)  from hr_at group by jobsatisfaction,attrition order by jobsatisfaction
+-- 12. Overtime vs attrition
+SELECT overtime,
+       attrition,
+       COUNT(*) AS cnt
+FROM hr_at
+GROUP BY overtime, attrition
+ORDER BY overtime, attrition;
 
---12-Employees who work overtime v/s attrition ?
-select overtime,attrition,count(*) from hr_at group by overtime,attrition order by overtime
+-- 13. Monthly income comparison by attrition
+SELECT attrition,
+       ROUND(AVG(monthlyincome)::numeric, 2) AS average_income
+FROM hr_at
+GROUP BY attrition;
 
---13-income comparison - stayed v/s left ?
-select attrition, round(avg(monthlyincome),2) as averageincome from hr_at group by attrition
+-- 14. Attrition count and rate by work-life balance rating
+SELECT worklifebalance,
+       attrition,
+       COUNT(*) AS cnt,
+       ROUND(
+           COUNT(*) * 100.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY worklifebalance), 0),
+           2
+       ) AS pct_within_level
+FROM hr_at
+GROUP BY worklifebalance, attrition
+ORDER BY worklifebalance, attrition;
 
---14-Arrtition by work life balance rating ?
-select worklifebalance,attrition,count(*) from hr_at group by worklifebalance,attrition order by worklifebalance
-
---15-top 5 job roles by average monthly income ?
-select jobrole,round(avg(monthlyincome),2) as income from hr_at group by jobrole order by income desc limit 5
+-- 15. Top 5 job roles by average monthly income
+SELECT jobrole,
+       ROUND(AVG(monthlyincome)::numeric, 2) AS income
+FROM hr_at
+GROUP BY jobrole
+ORDER BY income DESC
+LIMIT 5;
